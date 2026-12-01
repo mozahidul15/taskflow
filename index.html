@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="TaskFlow employee task management system" />
+  <title>Saprk 71 Tech — Team Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+
+  <main id="auth-screen" class="auth-shell">
+    <section class="auth-brand">
+      <a class="brand brand-light" href="#"><span class="brand-mark">SW</span><span>Saprk 71 Tech</span></a>
+      <div class="auth-message">
+        <span class="eyebrow light-eyebrow">TEAMWORK, SIMPLIFIED</span>
+        <h1>Great work happens when everyone knows what’s next.</h1>
+        <p>One calm workspace to assign work, track progress and celebrate completed tasks.</p>
+        <div class="auth-mini-stats"><div><strong>01</strong><span>Assign clearly</span></div><div><strong>02</strong><span>Work together</span></div><div><strong>03</strong><span>Review confidently</span></div></div>
+      </div>
+      <div class="auth-foot">A focused workspace for your team.</div>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="mobile-brand brand"><span class="brand-mark">T</span><span>TaskFlow</span></div>
+        <div class="auth-tabs"><button class="auth-tab active" data-auth-tab="login">Sign in</button><button class="auth-tab" data-auth-tab="register">Create account</button></div>
+        <div id="login-form-wrap">
+          <span class="eyebrow">WELCOME BACK</span><h2>Sign in to TaskFlow</h2><p class="muted">Enter your account details to continue.</p>
+          <form id="login-form" class="form-stack">
+            <label>Email address<input name="email" type="email" placeholder="you@company.com" required autocomplete="email"></label>
+            <label>Password<input name="password" type="password" placeholder="Enter your password" required autocomplete="current-password"></label>
+            <button class="btn btn-primary btn-full" type="submit">Sign in <span>→</span></button>
+          </form>
+        </div>
+        <div id="register-form-wrap" class="hidden">
+          <span class="eyebrow">JOIN YOUR TEAM</span><h2>Create your account</h2><p class="muted">Your account will be activated after admin approval.</p>
+          <form id="register-form" class="form-stack">
+            <label>Full name<input name="full_name" type="text" placeholder="Your full name" required minlength="2" autocomplete="name"></label>
+            <label>Email address<input name="email" type="email" placeholder="you@company.com" required autocomplete="email"></label>
+            <label>Password<input name="password" type="password" placeholder="At least 8 characters" required minlength="8" autocomplete="new-password"></label>
+            <button class="btn btn-primary btn-full" type="submit">Create account <span>→</span></button>
+          </form>
+        </div>
+        <div class="auth-note"><span class="dot"></span> Secure team access · Admin-approved membership</div>
+      </div>
+    </section>
+  </main>
+
+  <main id="pending-screen" class="pending-screen hidden">
+    <div class="pending-card"><div class="pending-icon">◷</div><span class="eyebrow">ACCOUNT PENDING</span><h1>You're almost there.</h1><p>Your TaskFlow account has been created. An administrator needs to approve your access before you can enter the workspace.</p><button id="pending-refresh" class="btn btn-primary">Check approval status</button><button id="signout-pending" class="btn btn-quiet">Sign out</button></div>
+  </main>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand sidebar-brand" href="#"><span class="brand-mark">T</span><span>TaskFlow</span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-item" data-view="tasks"><span class="nav-icon">☷</span> <span id="tasks-nav-label">All tasks</span><span class="nav-count" id="task-nav-count">0</span></button>
+        <button class="nav-item admin-only" data-view="employees"><span class="nav-icon">♙</span> Employees</button>
+        <button class="nav-item admin-only" data-view="submissions"><span class="nav-icon">◉</span> Submissions</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="help-card"><div class="help-symbol">✦</div><strong>Keep work moving</strong><p>Clear ownership makes great teamwork.</p></div><button class="nav-item" id="signout-btn"><span class="nav-icon">↪</span> Sign out</button></div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar"><button id="mobile-menu" class="icon-btn mobile-menu" aria-label="Open menu">☰</button><div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumb-current">Overview</strong></div><div class="topbar-right"><span class="today-label" id="today-label"></span><div class="user-chip"><div class="avatar" id="user-avatar">U</div><div><strong id="user-name">User</strong><small id="user-role">Employee</small></div></div></div></header>
+      <div class="content-area">
+        <section id="view-dashboard" class="view">
+          <div class="page-heading"><div><span class="eyebrow" id="welcome-eyebrow">YOUR WORKSPACE</span><h1 id="welcome-title">Good to see you.</h1><p id="welcome-subtitle" class="muted">Here’s what’s happening with your tasks today.</p></div><button class="btn btn-primary admin-only" id="create-task-open">＋ Create task</button></div>
+          <div class="stats-grid" id="stats-grid"></div>
+          <div class="dashboard-grid"><section class="panel recent-panel"><div class="panel-heading"><div><h3 id="recent-title">Your tasks</h3><p class="muted">A quick look at work that needs attention.</p></div><button class="text-btn" data-go-view="tasks">View all →</button></div><div id="recent-tasks" class="task-list"></div></section><section class="panel deadline-panel"><div class="panel-heading"><div><h3>Upcoming deadlines</h3><p class="muted">Keep an eye on what’s due next.</p></div></div><div id="upcoming-list" class="upcoming-list"></div></section></div>
+        </section>
+
+        <section id="view-tasks" class="view hidden">
+          <div class="page-heading"><div><span class="eyebrow">TASK MANAGEMENT</span><h1 id="tasks-page-title">All tasks</h1><p class="muted">Stay on top of priorities, owners and deadlines.</p></div><button class="btn btn-primary admin-only" id="create-task-open-2">＋ Create task</button></div>
+          <div class="toolbar"><div class="search-box"><span>⌕</span><input id="task-search" type="search" placeholder="Search tasks..."></div><select id="status-filter"><option value="all">All statuses</option><option value="assigned">Assigned</option><option value="in_progress">In progress</option><option value="submitted">Submitted</option><option value="approved">Approved</option><option value="revision">Revision required</option><option value="overdue">Overdue</option></select><select id="priority-filter"><option value="all">All priorities</option><option value="high">High priority</option><option value="medium">Medium priority</option><option value="low">Low priority</option></select></div>
+          <div id="tasks-table-wrap" class="panel table-panel"></div>
+        </section>
+
+        <section id="view-employees" class="view hidden">
+          <div class="page-heading"><div><span class="eyebrow">TEAM DIRECTORY</span><h1>Employees</h1><p class="muted">Review membership and manage workspace access.</p></div></div>
+          <div id="employees-wrap" class="panel table-panel"></div>
+        </section>
+
+        <section id="view-submissions" class="view hidden">
+          <div class="page-heading"><div><span class="eyebrow">WORK REVIEW</span><h1>Submissions</h1><p class="muted">Review employee updates and submitted proof.</p></div></div>
+          <div id="submissions-wrap" class="submission-grid"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <div id="task-modal" class="modal-backdrop hidden">
+    <div class="modal modal-wide"><div class="modal-heading"><div><span class="eyebrow">TASK DETAILS</span><h2 id="task-modal-title">Task details</h2></div><button class="icon-btn" data-close-modal="task-modal">×</button></div><div id="task-modal-body"></div></div>
+  </div>
+  <div id="create-modal" class="modal-backdrop hidden">
+    <div class="modal"><div class="modal-heading"><div><span class="eyebrow">NEW ASSIGNMENT</span><h2>Create a task</h2></div><button class="icon-btn" data-close-modal="create-modal">×</button></div>
+      <form id="create-task-form" class="form-stack">
+        <label>Task title<input name="title" required maxlength="120" placeholder="e.g. Prepare the monthly campaign report"></label>
+        <label>Description<textarea name="description" rows="4" placeholder="Describe the expected outcome and any important details..."></textarea></label>
+        <div class="form-row"><label>Start date<input name="start_date" type="date"></label><label>Deadline<input name="deadline" type="date" required></label></div>
+        <label>Priority<select name="priority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select></label>
+        <label>Assign to employees <span class="label-hint">Select one or more active employees</span><div id="employee-picker" class="employee-picker"><p class="muted">Loading employees...</p></div></label>
+        <button class="btn btn-primary btn-full" type="submit">Create and assign task</button>
+      </form>
+    </div>
+  </div>
+  <script src="assets/app.js"></script>
+</body>
+</html>
